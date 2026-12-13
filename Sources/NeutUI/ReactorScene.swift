@@ -12,7 +12,7 @@ enum ReactorFactory {
         assembly.name = "NeutReactor"
 
         func metal(_ roughness: Float = 0.22) -> SimpleMaterial {
-            SimpleMaterial(color: UIColor(white: 0.79, alpha: 1), roughness: roughness, isMetallic: true)
+            SimpleMaterial(color: UIColor(white: 0.79, alpha: 1), roughness: .float(roughness), isMetallic: true)
         }
 
         func emissive(_ color: UIColor) -> UnlitMaterial {
