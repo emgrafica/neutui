@@ -35,3 +35,52 @@ The current iOS prototype uses its own procedural RealityKit reactor assembly, n
 ### Important
 
 The script has been written and committed but **has not been executed in Blender** in the assistant environment. A `.blend` file does not exist until the command above runs successfully on your Mac. If Blender reports an API error, share the error text so the script can be patched.
+
+
+## Integrate the Blender reactor into the iPhone app
+
+The iOS Xcode target now bundles \`Sources/NeutUI/Resources/Reactor\` as a folder resource.
+RealityKit loads \`Reactor/NeutReactor.usdc\` or \`Reactor/NeutReactor.usdz\`
+**asynchronously**, with the original procedural scene as a safe fallback.
+There is no need to convert a working USDC export to USDZ for this test.
+
+After pulling the latest commit, **regenerate the USD export** to exclude
+Blender's studio camera and lights, and copy it into the Xcode resource folder:
+
+\`\`\`bash
+cd /Users/mdempsey/Developer/neutui
+/Applications/Blender.app/Contents/MacOS/Blender --background --python Blender/build_neut_reactor.py
+sh Blender/install_into_xcode.sh
+open NeutUI.xcodeproj
+\`\`\`
+
+In Xcode, Clean Build Folder (Shift-Command-K), choose your iPhone 16,
+then Run (Command-R). In the Lab, drag directly over the reactor to orbit
+it horizontally through 360 degrees, and drag vertically to tilt it.
+The scene applies a Z-up to Y-up correction to the imported Blender model.
+
+The generated \`.usdc\` / \`.usdz\` stays ignored by Git because the file
+may be large; it exists locally in your app bundle. If other collaborators
+need the final asset, review its materials and size first and then decide
+whether to commit the binary or use Git LFS. The Blender source \`.blend\`
+and rendered PNG likewise remain local until explicitly shared.
+
+If the model still looks procedural, verify that
+\`Sources/NeutUI/Resources/Reactor/NeutReactor.usdc\` exists and is not empty.
+If RealityKit cannot load it, the Xcode console prints a load error and
+shows the procedural fallback; send that diagnostic for correction.
+
+### Fidelity verification
+
+Compare the local render (\`Blender/output/NeutReactor.png\`) against the
+approved Lab mockup and the model on the physical iPhone 16. In particular:
+- Titanium needs all-around polished reflections and real metal structure.
+- The glass cylinder must keep the inner nucleus visible.
+- Yellow/pink/cyan orbits must remain crisp without major transparency artifacts.
+- Touch rotation must expose the entire rear and side geometry without clipping.
+- iPhone landscape must use the responsive Lab, not the 1536px canvas.
+
+**Limitations:** the Blender render was not available to the assistant for visual
+inspection, and the repository cannot be compiled in Xcode in this environment.
+Material translation from Blender to RealityKit may vary; photographic equivalence
+is not yet verified.
