@@ -13,7 +13,7 @@ Independent native Apple UI and 3D experimentation for **Neut**.
 - Swiss International typography with saturated yellow, pink, cyan and deep-magenta palette.
 
 ## Build
-Create a new iOS App project in Xcode named `NeutUI` (SwiftUI lifecycle, Swift, iOS 26 target recommended). Include the `.swift` source files from `Sources/NeutUI` in the app target. Do not copy a second `@main` app declaration from another project. Run on a device or simulator with RealityKit support.
+Open `NeutUI.xcodeproj` directly in Xcode (iOS 26 SDK recommended), select the **NeutUI** scheme and an iPhone or iPad simulator, then Run. The project already references source files in `Sources/NeutUI`; do **not** create a second app entrypoint.\n\nOn the Mac, clone once with `git clone https://github.com/emgrafica/neutui.git /Users/mdempsey/Developer/neutui` or, if already cloned, run `git -C /Users/mdempsey/Developer/neutui pull --ff-only origin main`. Then open `/Users/mdempsey/Developer/neutui/NeutUI.xcodeproj`.
 
 This is a **visual/prototype implementation**, not yet compiled or device-verified. Purchases, multiplayer, gyroscope flight and physics remain simulated / out of scope.
 
