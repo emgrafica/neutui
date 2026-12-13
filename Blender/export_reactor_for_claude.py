@@ -256,6 +256,31 @@ if size >= MAX_BYTES:
 if not zipfile.is_zipfile(USDZ):
     raise RuntimeError("Output Reactor.usdz is not a valid USDZ zip archive")
 
+# Validate actual USDZ prim hierarchy and axis metadata, not just the
+# pre-export Blender object list. These stage checks are authoritative.
+from pxr import Usd, UsdGeom
+stage = Usd.Stage.Open(USDZ)
+if stage is None:
+    raise RuntimeError("USD stage cannot be opened from Reactor.usdz")
+stage_up = UsdGeom.GetStageUpAxis(stage)
+if str(stage_up) != "Y":
+    raise RuntimeError(f"USDZ stage up axis must be Y, got {stage_up!s}")
+prim_names = {prim.GetName() for prim in stage.Traverse()}
+required = {"CapTop", "CapBottom", "Glass", "Nucleus",
+            "GlowRing", "Base", "Orbit"}
+missing = required - prim_names
+if missing:
+    raise RuntimeError(f"USDZ missing named Xform groups: {sorted(missing)}")
+for prim in stage.Traverse():
+    if prim.GetTypeName() in {"Camera", "DistantLight", "SphereLight",
+                              "RectLight", "DiskLight", "DomeLight"}:
+        raise RuntimeError(f"Unexpected camera or lighting primitive: {prim.GetPath()}")
+with zipfile.ZipFile(USDZ, "r") as pack:
+    entries = pack.namelist()
+    if not any("HazardStripes" in entry and entry.endswith(".png")
+               for entry in entries):
+        raise RuntimeError("USDZ did not package its hazard stripe PNG texture")
+
 report = {
     "file": "Reactor.usdz",
     "height_metres": 1.0,
@@ -263,7 +288,8 @@ report = {
     "front_axis": "+Z",
     "base_center": [0,0,0],
     "object_transforms": "baked scale=1 rotation=0",
-    "named_parts": list(parts),
+    "named_parts": sorted(required),
+    "usd_stage_up_axis": str(stage_up),
     "triangles": total_triangles,
     "max_triangles_exclusive": 50000,
     "texture_files": ["HazardStripes.png"],
