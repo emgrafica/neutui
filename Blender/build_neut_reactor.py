@@ -216,11 +216,23 @@ bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUTPUT,"NeutReactor.blend"))
 scene.render.filepath = os.path.join(OUTPUT,"NeutReactor.png")
 bpy.ops.render.render(write_still=True)
 
+# Export only actual reactor meshes. Blender camera and studio lights remain in
+# the editable .blend and PNG render, but must not be embedded in the iOS asset.
+bpy.ops.object.select_all(action="DESELECT")
+for obj in bpy.data.objects:
+    if obj.type == "MESH":
+        obj.select_set(True)
+if bpy.context.view_layer.objects.active and bpy.context.view_layer.objects.active.type != "MESH":
+    bpy.context.view_layer.objects.active = None
+for obj in bpy.context.selected_objects:
+    bpy.context.view_layer.objects.active = obj
+    break
+
 # Interchange model. Materials may need conversion on Apple platforms.
 try:
     bpy.ops.export_scene.gltf(
         filepath=os.path.join(OUTPUT,"NeutReactor.glb"),
-        export_format='GLB', export_apply=True
+        export_format='GLB', export_apply=True, export_selected=True
     )
     print("GLB export completed")
 except Exception as error:
@@ -230,7 +242,7 @@ except Exception as error:
 try:
     bpy.ops.wm.usd_export(
         filepath=os.path.join(OUTPUT,"NeutReactor.usdc"),
-        selected_objects_only=False
+        selected_objects_only=True
     )
     print("USD export completed")
 except Exception as error:
