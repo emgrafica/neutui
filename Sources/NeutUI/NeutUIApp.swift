@@ -1,9 +1,8 @@
 import SwiftUI
-import RealityKit
 
 @main
 struct NeutUIApp: App {
-    var body: some Scene {
+    var body: some SwiftUI.Scene {
         WindowGroup {
             NeutPrototypeRoot()
                 .preferredColorScheme(.dark)
