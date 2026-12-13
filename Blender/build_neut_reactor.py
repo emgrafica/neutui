@@ -19,6 +19,7 @@ For RealityKit integration, prefer a USD/USDC or USDZ export, check
 material compatibility, then convert to USDZ if necessary on macOS.
 """
 import bpy
+import bmesh
 import math
 import os
 from mathutils import Vector
@@ -176,6 +177,14 @@ bpy.ops.mesh.primitive_cylinder_add(vertices=128, radius=0.515, depth=1.48, loca
 vessel = bpy.context.object
 vessel.name = "09 / optical glass vessel / hollow"
 assign(vessel, glass)
+# Remove the filled top/bottom caps. A closed cylinder would block the nucleus
+# when viewed from above; titanium crowns already seal the assembly.
+bm = bmesh.new()
+bm.from_mesh(vessel.data)
+cap_faces = [face for face in bm.faces if abs(face.normal.z) > 0.96]
+bmesh.ops.delete(bm, geom=cap_faces, context='FACES')
+bm.to_mesh(vessel.data)
+bm.free()
 solid = vessel.modifiers.new("Hollow optical vessel", "SOLIDIFY")
 solid.thickness = 0.013
 solid.offset = 0
