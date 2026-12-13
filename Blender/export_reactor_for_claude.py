@@ -163,6 +163,7 @@ def choose_material(name, group):
     return titanium
 
 total_triangles = 0
+triangle_by_part = {}
 for name, group, mesh, world in snapshots:
     # Bake object transforms and 1m scale; exporter rotates Z-up to Y-up.
     for vertex in mesh.vertices:
@@ -180,6 +181,7 @@ for name, group, mesh, world in snapshots:
     obj.parent = parts[group]
     triangles = sum(max(0, len(poly.vertices) - 2) for poly in mesh.polygons)
     total_triangles += triangles
+    triangle_by_part[name] = triangles
 
 # A continuous 360-degree hazard stripe sleeve, with UV across the
 # cylinder and 512 x 128 texture. Also Y-up and metre-scaled.
@@ -213,9 +215,11 @@ stripe_obj.parent = parts["Base"]
 total_triangles += len(faces)*2
 
 if total_triangles >= MAX_TRIANGLES:
+    offenders = sorted(triangle_by_part.items(), key=lambda item: -item[1])[:10]
     raise RuntimeError(
         f"{total_triangles} triangles exceeds the iPhone/Apple TV contract "
-        f"of < {MAX_TRIANGLES+1}; simplify source meshes before exporting")
+        f"of < {MAX_TRIANGLES+1}. Largest meshes: {offenders}. "
+        "Regenerate NeutReactor.blend with the latest low-poly orbit tubes.")
 
 # Selection includes named groups and meshes, *not* lights/cameras.
 bpy.ops.object.select_all(action="DESELECT")
