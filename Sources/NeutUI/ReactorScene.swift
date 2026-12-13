@@ -238,6 +238,7 @@ struct ReactorSceneView: View {
         RealityView { content in
             let reactor = Entity()
             reactor.name = "NeutReactor"
+            var importedModel = false
             if let url = Bundle.main.url(forResource: "Reactor",
                                          withExtension: "usdz",
                                          subdirectory: "Reactor") {
@@ -248,6 +249,7 @@ struct ReactorSceneView: View {
                     // Geometry and axes are already baked in Blender's USDZ export.
                     // Do not rotate or rescale the imported model.
                     reactor.addChild(imported)
+                    importedModel = true
                     print("NeutUI: loaded Reactor.usdz")
                 } catch {
                     print("NeutUI: Reactor.usdz failed to load: \(error)")
@@ -259,8 +261,11 @@ struct ReactorSceneView: View {
             }
             content.add(reactor)
             let camera = PerspectiveCamera()
-            camera.position = [0, 0.12, 3.15]
-            camera.look(at: [0, 0, 0], from: camera.position, relativeTo: nil)
+            // The mobile USDZ is 1 metre tall and its origin is at the base;
+            // the older procedural fallback is twice as tall and centred at zero.
+            camera.position = importedModel ? [0, 0.50, 1.40] : [0, 0.12, 2.65]
+            let target: SIMD3<Float> = importedModel ? [0, 0.50, 0] : [0, 0, 0]
+            camera.look(at: target, from: camera.position, relativeTo: nil)
             content.add(camera)
         } update: { content in
             guard let reactor = content.entities.first(where: { $0.name == "NeutReactor" }) else { return }
