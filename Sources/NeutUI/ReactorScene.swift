@@ -1,6 +1,7 @@
 import SwiftUI
 import RealityKit
 import UIKit
+import simd
 
 /// Independent, fully procedural RealityKit reactor assembly.
 /// Geometries are native mesh resources, not textured 2D artwork.
@@ -45,7 +46,7 @@ enum ReactorFactory {
         // Bolts on both collars and containment struts.
         for index in 0..<8 {
             let a = Float(index) * (2 * .pi / 8)
-            for y: Float in [-0.78, 0.78] {
+            for y in [Float(-0.78), Float(0.78)] {
                 let bolt = ModelEntity(mesh: .generateSphere(radius: 0.038),
                                        materials: [metal(0.09)])
                 bolt.position = [cos(a) * 0.596, y, sin(a) * 0.596]
