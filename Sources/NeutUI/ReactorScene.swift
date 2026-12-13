@@ -97,6 +97,35 @@ enum ReactorFactory {
             assembly.addChild(orbit)
         }
 
+        // Concentric containment halo emitters. Sphere beads are genuine 3D meshes
+        // and don't rely on pre-rendered artwork.
+        for ringIndex in 0..<2 {
+            let halo = Entity()
+            halo.name = "containmentHalo\(ringIndex)"
+            halo.position.y = ringIndex == 0 ? 0.58 : -0.55
+            let radius: Float = ringIndex == 0 ? 0.38 : 0.4
+            let material = emissive(ringIndex == 0 ? .systemPink : .systemCyan)
+            for i in 0..<96 {
+                let angle = Float(i) * 2 * .pi / 96
+                let point = ModelEntity(mesh: .generateSphere(radius: 0.008),
+                                        materials: [material])
+                point.position = [cos(angle) * radius, 0, sin(angle) * radius]
+                halo.addChild(point)
+            }
+            assembly.addChild(halo)
+        }
+
+        // Coloured inner reflectors support the glass/reactor optical identity.
+        for (index, color) in [UIColor.systemPink, UIColor.systemCyan,
+                               UIColor.systemYellow].enumerated() {
+            let dot = ModelEntity(mesh: .generateSphere(radius: 0.046),
+                                  materials: [emissive(color)])
+            let a = Float(index) * 2 * .pi / 3
+            dot.position = [cos(a) * 0.33, Float(index - 1) * 0.33,
+                            sin(a) * 0.33]
+            assembly.addChild(dot)
+        }
+
         // Small visually emissive base warning band.
         for i in 0..<10 {
             let a = Float(i) * 2 * .pi / 10
@@ -118,6 +147,7 @@ enum ReactorFactory {
 
 struct ReactorSceneView: View {
     var reaction: NeutReaction
+    var pulse: Bool = false
     @State private var elapsed: Float = 0
 
     var body: some View {
@@ -134,7 +164,7 @@ struct ReactorSceneView: View {
                                              axis: [0, 1, 0])
             if let core = reactor.findEntity(named: "energyCore") {
                 core.orientation = simd_quatf(angle: elapsed * 1.3, axis: [0, 1, 0])
-                core.scale = SIMD3<Float>(repeating: 1 + sin(elapsed * 3) * 0.07)
+                core.scale = SIMD3<Float>(repeating: (pulse ? 1.24 : 1) * (1 + sin(elapsed * 3) * 0.07))
                 if let centre = core.findEntity(named: "centre") as? ModelEntity {
                     let color: UIColor = switch reaction {
                     case .fusion: .systemCyan
