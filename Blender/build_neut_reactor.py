@@ -133,7 +133,7 @@ def cylinder(name, radius, depth, z, mat, verts=128, bevel_width=0.004):
     return obj
 
 def torus(name, major, minor, z, mat, tilt=(0,0,0)):
-    bpy.ops.mesh.primitive_torus_add(major_segments=128, minor_segments=16,
+    bpy.ops.mesh.primitive_torus_add(major_segments=112, minor_segments=10,
         location=(0,0,z), rotation=tilt, major_radius=major, minor_radius=minor)
     obj = bpy.context.object
     obj.name = name
@@ -295,15 +295,9 @@ for obj in bpy.context.selected_objects:
     bpy.context.view_layer.objects.active = obj
     break
 
-# Interchange model. Materials may need conversion on Apple platforms.
-try:
-    bpy.ops.export_scene.gltf(
-        filepath=os.path.join(OUTPUT,"NeutReactor.glb"),
-        export_format='GLB', export_apply=True, export_selected=True
-    )
-    print("GLB export completed")
-except Exception as error:
-    print("GLB export failed:", error)
+# The iOS/Apple TV deliverable is Reactor.usdz; a GLB is not required.
+# GLB export was removed because Blender 5.3 changed its selection option.
+# USDZ is built and validated by export_reactor_for_claude.py.
 
 # USD support varies by Blender version/build.
 try:
