@@ -2,3 +2,7 @@ Blender/output/
 .DS_Store
 DerivedData/
 *.xcuserstate
+
+# Locally generated reactor models; add deliberately after asset review.
+Sources/NeutUI/Resources/Reactor/*.usdc
+Sources/NeutUI/Resources/Reactor/*.usdz
