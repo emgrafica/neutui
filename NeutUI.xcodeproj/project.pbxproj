@@ -10,6 +10,7 @@
 		A10000000000000000000001 /* NeutUIApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* NeutUIApp.swift */; };
 		A10000000000000000000002 /* ReactorScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* ReactorScene.swift */; };
 		A10000000000000000000004 /* FidelityScenes.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000004 /* FidelityScenes.swift */; };
+		A10000000000000000000005 /* NeutLabReferenceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000005 /* NeutLabReferenceView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -17,6 +18,7 @@
 		A20000000000000000000002 /* ReactorScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReactorScene.swift; sourceTree = "<group>"; };
 		A20000000000000000000003 /* NeutUI.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NeutUI.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A20000000000000000000004 /* FidelityScenes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FidelityScenes.swift; sourceTree = "<group>"; };
+		A20000000000000000000005 /* NeutLabReferenceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NeutLabReferenceView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -52,6 +54,7 @@
 				A20000000000000000000001 /* NeutUIApp.swift */,
 				A20000000000000000000002 /* ReactorScene.swift */,
 				A20000000000000000000004 /* FidelityScenes.swift */,
+				A20000000000000000000005 /* NeutLabReferenceView.swift */,
 			);
 			path = NeutUI;
 			sourceTree = "<group>";
@@ -135,6 +138,7 @@
 				A10000000000000000000001 /* NeutUIApp.swift in Sources */,
 				A10000000000000000000002 /* ReactorScene.swift in Sources */,
 				A10000000000000000000004 /* FidelityScenes.swift in Sources */,
+				A10000000000000000000005 /* NeutLabReferenceView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
