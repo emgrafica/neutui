@@ -229,6 +229,10 @@ struct ReactorSceneView: View {
     var reaction: NeutReaction
     var pulse: Bool = false
     @State private var elapsed: Float = 0
+    @State private var yaw: Float = 0
+    @State private var pitch: Float = 0
+    @State private var accumulatedYaw: Float = 0
+    @State private var accumulatedPitch: Float = 0
 
     var body: some View {
         RealityView { content in
@@ -240,8 +244,10 @@ struct ReactorSceneView: View {
             content.add(camera)
         } update: { content in
             guard let reactor = content.entities.first(where: { $0.name == "NeutReactor" }) else { return }
-            reactor.orientation = simd_quatf(angle: sin(elapsed * 0.35) * 0.18,
-                                             axis: [0, 1, 0])
+            // Drag-to-rotate, independent of animated containment rings.
+            let manualYaw = simd_quatf(angle: yaw, axis: SIMD3<Float>(0, 1, 0))
+            let manualPitch = simd_quatf(angle: pitch, axis: SIMD3<Float>(1, 0, 0))
+            reactor.orientation = manualYaw * manualPitch
             if let core = reactor.findEntity(named: "energyCore") {
                 core.orientation = simd_quatf(angle: elapsed * 1.3, axis: [0, 1, 0])
                 core.scale = SIMD3<Float>(repeating: (pulse ? 1.24 : 1) * (1 + sin(elapsed * 3) * 0.07))
@@ -269,6 +275,19 @@ struct ReactorSceneView: View {
                 elapsed += 0.033
             }
         }
-        .accessibilityLabel("Animated three-dimensional glass and titanium reactor")
+        .contentShape(Rectangle())
+        .gesture(
+            DragGesture(minimumDistance: 1)
+                .onChanged { value in
+                    yaw = accumulatedYaw + Float(value.translation.width) * 0.009
+                    pitch = max(-0.7, min(0.7,
+                        accumulatedPitch + Float(value.translation.height) * 0.006))
+                }
+                .onEnded { _ in
+                    accumulatedYaw = yaw
+                    accumulatedPitch = pitch
+                }
+        )
+        .accessibilityLabel("Rotate the three-dimensional reactor by dragging")
     }
 }
