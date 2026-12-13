@@ -84,3 +84,15 @@ approved Lab mockup and the model on the physical iPhone 16. In particular:
 inspection, and the repository cannot be compiled in Xcode in this environment.
 Material translation from Blender to RealityKit may vary; photographic equivalence
 is not yet verified.
+
+
+## Precision mechanical and lighting pass
+
+- Single-segment 45-degree machining chamfers (typically 0.004 m on collars and 0.001 m on fasteners), with weighted flat-face normals. Edges must remain hard rather than rounded.
+- Twelve radial three-part fastener sets on both collars: metal washer, six-sided rivet head and black recessed socket. All 24 sets appear across 360 degrees.
+- Full circumference segmented caution insets with tiny hard chamfers.
+- Hollow glass containment shell, with top and bottom polygons removed before the Solidify modifier.
+- Micro-scale directional titanium bump, polished clearcoat, less roughness and stronger linear edge highlights.
+- Narrow rectangular stripbox lights for crisp titanium reflections, plus cyan/pink rim lighting.
+
+Blender procedural bump, clearcoat and Cycles transmission will NOT automatically transfer with identical results into USD/RealityKit. Treat the Blender render as the look-development reference; iPhone material appearance must be independently checked. Re-run the generation command to rebuild the native .blend and USD export, then run the installation script. Compare the output render from front, side and rear in Blender against the approved reference.
