@@ -119,6 +119,7 @@ struct NeutLabCompact: View {
                 }
             }
             .padding(9)
+            .allowsHitTesting(false)
         }
         .accessibilityLabel("Rotatable 3D reactor")
     }
