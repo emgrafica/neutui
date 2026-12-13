@@ -57,11 +57,38 @@ struct NeutPrototypeRoot: View {
         GeometryReader { proxy in
             ZStack {
                 switch page {
-                case .menu: menu
+                case .menu:
+                    NeutMenuFidelity(
+                        play: { page = .flight },
+                        lab: { page = .lab },
+                        table: { page = .table },
+                        settings: { notice = "Settings — prototype" }
+                    )
                 case .flight: flight
-                case .pause: pause
-                case .lab: lab
-                case .table: table
+                case .pause:
+                    NeutPauseFidelity(
+                        rings: rings, energy: energy,
+                        onResume: { page = .flight },
+                        onTable: { page = .table },
+                        onMenu: { page = .menu }
+                    )
+                case .lab:
+                    NeutLabFidelity(
+                        reaction: $reaction,
+                        laureate: $showLaureate,
+                        formula: $formula,
+                        onBack: { page = .menu },
+                        onRun: { notice = "\(reaction.rawValue) — simulated reaction" }
+                    )
+                case .table:
+                    NeutStoreFidelity(
+                        selected: $selectedElement, cart: $cart,
+                        auros: auros,
+                        onBack: { page = .menu },
+                        onLab: { page = .lab },
+                        onCheckout: { notice = "Checkout simulated — no charge" },
+                        onFund: { notice = "Fund purchase simulated" }
+                    )
                 }
                 VStack {
                     Spacer()
