@@ -1,0 +1,160 @@
+import SwiftUI
+import RealityKit
+import UIKit
+
+/// Independent, fully procedural RealityKit reactor assembly.
+/// Geometries are native mesh resources, not textured 2D artwork.
+@MainActor
+enum ReactorFactory {
+    static func make() -> Entity {
+        let assembly = Entity()
+        assembly.name = "NeutReactor"
+
+        func metal(_ roughness: Float = 0.22) -> SimpleMaterial {
+            SimpleMaterial(color: UIColor(white: 0.79, alpha: 1), roughness: roughness, isMetallic: true)
+        }
+
+        func emissive(_ color: UIColor) -> UnlitMaterial {
+            UnlitMaterial(color: color)
+        }
+
+        func cylinder(_ name: String, radius: Float, height: Float, y: Float,
+                      material: any Material) -> ModelEntity {
+            let model = ModelEntity(
+                mesh: .generateCylinder(height: height, radius: radius),
+                materials: [material]
+            )
+            model.name = name
+            model.position.y = y
+            assembly.addChild(model)
+            return model
+        }
+
+        // Chamber: independent translucent surface, titanium rings and base.
+        var glass = UnlitMaterial(color: UIColor(red: 0.62, green: 0.92, blue: 1, alpha: 1))
+        glass.blending = .transparent(opacity: .init(scale: 0.16))
+        cylinder("glassChamber", radius: 0.48, height: 1.5, y: 0, material: glass)
+
+        cylinder("topCollar", radius: 0.59, height: 0.18, y: 0.78, material: metal())
+        cylinder("topRim", radius: 0.57, height: 0.06, y: 0.64, material: metal(0.08))
+        cylinder("bottomCollar", radius: 0.59, height: 0.2, y: -0.78, material: metal())
+        cylinder("bottomRim", radius: 0.57, height: 0.06, y: -0.65, material: metal(0.08))
+        cylinder("bottomPlinth", radius: 0.69, height: 0.11, y: -0.94, material: metal(0.17))
+        cylinder("topCap", radius: 0.56, height: 0.05, y: 0.9, material: metal(0.15))
+
+        // Bolts on both collars and containment struts.
+        for index in 0..<8 {
+            let a = Float(index) * (2 * .pi / 8)
+            for y: Float in [-0.78, 0.78] {
+                let bolt = ModelEntity(mesh: .generateSphere(radius: 0.038),
+                                       materials: [metal(0.09)])
+                bolt.position = [cos(a) * 0.596, y, sin(a) * 0.596]
+                assembly.addChild(bolt)
+            }
+        }
+
+        for index in 0..<4 {
+            let a = Float(index) * (.pi / 2) + (.pi / 4)
+            let rail = ModelEntity(mesh: .generateCylinder(height: 1.39, radius: 0.018),
+                                   materials: [metal(0.12)])
+            rail.position = [cos(a) * 0.51, 0, sin(a) * 0.51]
+            assembly.addChild(rail)
+        }
+
+        // Energy nucleus with sub-particles. Animation occurs in ReactorSceneView.
+        let core = Entity()
+        core.name = "energyCore"
+        let centre = ModelEntity(mesh: .generateSphere(radius: 0.17),
+                                 materials: [emissive(.systemPink)])
+        centre.name = "centre"
+        core.addChild(centre)
+        for i in 0..<7 {
+            let a = Float(i) * (2 * .pi / 7)
+            let ball = ModelEntity(mesh: .generateSphere(radius: 0.065),
+                                   materials: [emissive(i.isMultiple(of: 2) ? .systemYellow : .systemTeal)])
+            ball.position = [cos(a) * 0.15, sin(a * 2) * 0.11, sin(a) * 0.15]
+            core.addChild(ball)
+        }
+        assembly.addChild(core)
+
+        // Real three-dimensional orbiting spheres arranged as three tilted rings.
+        // Kept separate for later replacement by efficient custom Metal geometry.
+        for orbitIndex in 0..<3 {
+            let orbit = Entity()
+            orbit.name = "orbit\(orbitIndex)"
+            orbit.orientation = simd_quatf(angle: Float(orbitIndex) * .pi / 3 + 0.3,
+                                           axis: normalize(SIMD3<Float>(1, 0.4, 0.7)))
+            let colour: UIColor = orbitIndex == 0 ? .systemPink :
+                                 orbitIndex == 1 ? .systemCyan : .systemYellow
+            for i in 0..<72 {
+                let a = Float(i) * 2 * .pi / 72
+                let bead = ModelEntity(mesh: .generateSphere(radius: 0.009),
+                                       materials: [emissive(colour)])
+                bead.position = [cos(a) * 0.36, sin(a) * 0.36, 0]
+                orbit.addChild(bead)
+            }
+            assembly.addChild(orbit)
+        }
+
+        // Small visually emissive base warning band.
+        for i in 0..<10 {
+            let a = Float(i) * 2 * .pi / 10
+            let beacon = ModelEntity(mesh: .generateSphere(radius: 0.018),
+                                     materials: [emissive(i.isMultiple(of: 2) ? .systemYellow : .black)])
+            beacon.position = [cos(a) * 0.61, -0.87, sin(a) * 0.61]
+            assembly.addChild(beacon)
+        }
+
+        // Neutral studio lights: these are child lights, not gameplay entities.
+        let key = DirectionalLight()
+        key.light.intensity = 16000
+        key.look(at: [0, 0, 0], from: [2, 3, 4], relativeTo: nil)
+        assembly.addChild(key)
+
+        return assembly
+    }
+}
+
+struct ReactorSceneView: View {
+    var reaction: NeutReaction
+    @State private var elapsed: Float = 0
+
+    var body: some View {
+        RealityView { content in
+            let reactor = ReactorFactory.make()
+            content.add(reactor)
+            let camera = PerspectiveCamera()
+            camera.position = [0, 0.1, 3.8]
+            camera.look(at: [0, 0, 0], from: camera.position, relativeTo: nil)
+            content.add(camera)
+        } update: { content in
+            guard let reactor = content.entities.first(where: { $0.name == "NeutReactor" }) else { return }
+            reactor.orientation = simd_quatf(angle: sin(elapsed * 0.35) * 0.18,
+                                             axis: [0, 1, 0])
+            if let core = reactor.findEntity(named: "energyCore") {
+                core.orientation = simd_quatf(angle: elapsed * 1.3, axis: [0, 1, 0])
+                core.scale = SIMD3<Float>(repeating: 1 + sin(elapsed * 3) * 0.07)
+                if let centre = core.findEntity(named: "centre") as? ModelEntity {
+                    let color: UIColor = switch reaction {
+                    case .fusion: .systemCyan
+                    case .fission: .systemYellow
+                    case .beta: .systemPink
+                    }
+                    centre.model?.materials = [UnlitMaterial(color: color)]
+                }
+            }
+            for i in 0..<3 {
+                reactor.findEntity(named: "orbit\(i)")?.orientation =
+                    simd_quatf(angle: elapsed * (i.isMultiple(of: 2) ? 0.55 : -0.7),
+                               axis: normalize(SIMD3<Float>(0.6, 0.8, Float(i + 1))))
+            }
+        }
+        .task {
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(33))
+                elapsed += 0.033
+            }
+        }
+        .accessibilityLabel("Animated three-dimensional glass and titanium reactor")
+    }
+}
