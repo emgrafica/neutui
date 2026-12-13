@@ -126,6 +126,25 @@ enum ReactorFactory {
             assembly.addChild(dot)
         }
 
+        // Front-facing machined warning plate and black/yellow reactor caution markings.
+        let warningPlate = ModelEntity(
+            mesh: .generateBox(size: SIMD3<Float>(0.44, 0.09, 0.025)),
+            materials: [emissive(.systemYellow)]
+        )
+        warningPlate.name = "warningPlate"
+        warningPlate.position = [0, -0.78, 0.601]
+        assembly.addChild(warningPlate)
+        for i in 0..<6 {
+            let stripe = ModelEntity(
+                mesh: .generateBox(size: SIMD3<Float>(0.024, 0.087, 0.009)),
+                materials: [emissive(.black)]
+            )
+            stripe.orientation = simd_quatf(angle: .pi / 5,
+                                             axis: SIMD3<Float>(0, 0, 1))
+            stripe.position = [Float(i - 3) * 0.075 + 0.035, -0.78, 0.621]
+            assembly.addChild(stripe)
+        }
+
         // Small visually emissive base warning band.
         for i in 0..<10 {
             let a = Float(i) * 2 * .pi / 10
