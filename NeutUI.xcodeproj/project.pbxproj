@@ -13,6 +13,7 @@
 		A10000000000000000000005 /* NeutLabReferenceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000005 /* NeutLabReferenceView.swift */; };
 		A10000000000000000000006 /* NeutLabPixelLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000006 /* NeutLabPixelLayout.swift */; };
 		A10000000000000000000007 /* NeutLabCompact.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000007 /* NeutLabCompact.swift */; };
+		A10000000000000000000008 /* Reactor in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000008 /* Reactor */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -23,6 +24,7 @@
 		A20000000000000000000005 /* NeutLabReferenceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NeutLabReferenceView.swift; sourceTree = "<group>"; };
 		A20000000000000000000006 /* NeutLabPixelLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NeutLabPixelLayout.swift; sourceTree = "<group>"; };
 		A20000000000000000000007 /* NeutLabCompact.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NeutLabCompact.swift; sourceTree = "<group>"; };
+		A20000000000000000000008 /* Reactor */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Sources/NeutUI/Resources/Reactor; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -61,6 +63,7 @@
 				A20000000000000000000005 /* NeutLabReferenceView.swift */,
 				A20000000000000000000006 /* NeutLabPixelLayout.swift */,
 				A20000000000000000000007 /* NeutLabCompact.swift */,
+				A20000000000000000000008 /* Reactor */,
 			);
 			path = NeutUI;
 			sourceTree = "<group>";
@@ -131,6 +134,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A10000000000000000000008 /* Reactor in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
