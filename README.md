@@ -19,3 +19,8 @@ This is a **visual/prototype implementation**, not yet compiled or device-verifi
 
 ## Handoff
 See [DESIGN.md](DESIGN.md), [ARCHITECTURE.md](ARCHITECTURE.md), and [AGENTS.md](AGENTS.md).
+## Fidelity pass 1 (December 2026)
+
+`Sources/NeutUI/FidelityScenes.swift` recreates the approved mockups as native interactive compositions: the dark Neut menu with optical buttons, a white laboratory featuring the live procedural reactor and reaction controls, the icy pause interface, and a bright periodic table / Auros cart. The app now routes to these new views. Flight remains the existing prototype HUD. Lab and store scroll on compact landscape devices rather than shrinking interactive hit targets below usable sizes.
+
+**Visual fidelity note:** the mockups are reference artwork, not shipped as static backgrounds. This pass reconstructs hierarchy, colours, controls and interaction in SwiftUI. The realistic ice refraction, titanium shading, optical glass caustics and precise Honk brand asset still require an additional 3D/material pass. No StoreKit transactions are invoked.
