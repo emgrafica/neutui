@@ -252,7 +252,7 @@ struct ReactorSceneView: View {
                                                        axis: SIMD3<Float>(1, 0, 0))
                     reactor.addChild(imported)
                 } catch {
-                    print("NeutUI: Blender asset could not be loaded: \\(error)")
+                    print("NeutUI: Blender asset could not be loaded: \(error)")
                     reactor.addChild(ReactorFactory.make())
                 }
             } else {
