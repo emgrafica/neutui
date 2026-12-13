@@ -384,7 +384,7 @@ private struct ReactionGlyph: View {
                 if reaction == .beta {
                     Image(systemName: "arrow.right")
                         .font(.headline.bold()).offset(x: 7)
-                    Circle().fill(Fidelity.violet).frame(width: 11, height: 11).offset(x: 35)
+                    Circle().fill(NeutPalette.violet).frame(width: 11, height: 11).offset(x: 35)
                 }
             }
             .frame(width: g.size.width, height: g.size.height)
@@ -473,5 +473,193 @@ struct NeutPauseFidelity: View {
             .background(color, in: RoundedRectangle(cornerRadius: 4))
         }
         .buttonStyle(.plain)
+    }
+}
+
+
+/// Bright periodic-table store: native interactive tiles, cart and Fund presentation.
+/// Prices remain example credits until wired to the game's real store.
+struct NeutStoreFidelity: View {
+    @Binding var selected: String
+    @Binding var cart: [String]
+    let auros: Int
+    let onBack: () -> Void
+    let onLab: () -> Void
+    let onCheckout: () -> Void
+    let onFund: () -> Void
+
+    private var name: String {
+        switch selected {
+        case "Au": return "Gold"
+        case "Ne": return "Neon"
+        case "H": return "Hydrogen"
+        case "He": return "Helium"
+        default: return "Element " + selected
+        }
+    }
+
+    private var examplePrice: Int { selected == "Au" ? 800 : 120 }
+
+    var body: some View {
+        GeometryReader { geo in
+            ScrollView([.vertical, .horizontal]) {
+                HStack(alignment: .top, spacing: 22) {
+                    VStack(alignment: .leading, spacing: 19) {
+                        HStack(spacing: 17) {
+                            Circle()
+                                .fill(RadialGradient(colors: [.white, Fidelity.yellow,
+                                    Fidelity.pink, Fidelity.cyan], center: .topLeading,
+                                    startRadius: 0, endRadius: 85))
+                                .frame(width: 56, height: 56)
+                            Text("Neut.")
+                                .font(.system(size: 44, weight: .black, design: .rounded))
+                                .tracking(-3)
+                            Spacer()
+                            Button("Store") {}
+                                .padding(.horizontal, 22).padding(.vertical, 11)
+                                .background(Fidelity.pink.opacity(0.23), in: Capsule())
+                            Button("Lab", action: onLab)
+                            Button("Menu", action: onBack)
+                        }
+                        .buttonStyle(.plain)
+                        Text("Periodic Table")
+                            .font(.system(size: 53, weight: .black))
+                            .tracking(-2.2)
+                        Capsule().fill(Fidelity.pink).frame(width: 76, height: 7)
+                        periodicTable
+                        HStack(spacing: 16) {
+                            VStack(alignment: .leading) {
+                                Text(selected)
+                                    .font(.system(size: 41, weight: .black))
+                                Text(name).font(.headline)
+                            }
+                            .frame(width: 105, height: 95)
+                            .background(Fidelity.yellow, in: RoundedRectangle(cornerRadius: 18))
+                            Spacer()
+                            VStack(alignment: .leading) {
+                                Text(name).font(.title2.bold())
+                                Text("\(examplePrice) Auros")
+                                    .font(.subheadline)
+                            }
+                            Button {
+                                cart.append(selected)
+                            } label: {
+                                Label("Add to Cart", systemImage: "plus")
+                                    .font(.headline.bold())
+                                    .foregroundStyle(.white)
+                                    .padding(.horizontal, 20).padding(.vertical, 16)
+                                    .background(Fidelity.pink, in: Capsule())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        .padding(15)
+                        .frame(maxWidth: .infinity)
+                        .optical()
+                    }
+                    .frame(width: 800, alignment: .leading)
+                    VStack(alignment: .leading, spacing: 16) {
+                        HStack {
+                            VStack(alignment: .leading) {
+                                Text("Auros").font(.system(size: 29, weight: .black))
+                                Text("Lab credits").font(.subheadline)
+                            }
+                            Spacer()
+                            Image(systemName: "circle.stack.3d")
+                                .font(.title).foregroundStyle(.orange)
+                            Text("\(auros)")
+                                .font(.system(size: 27, weight: .black))
+                        }
+                        .padding(20).optical()
+                        Button(action: onFund) {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 7) {
+                                    Text("Fund")
+                                        .font(.system(size: 40, weight: .black))
+                                    Text("Unlock the funded lab.\nOne time only.")
+                                        .font(.headline)
+                                }
+                                Spacer()
+                                ZStack {
+                                    Circle().fill(RadialGradient(
+                                        colors: [.white, Fidelity.pink, Fidelity.cyan],
+                                        center: .topLeading, startRadius: 0, endRadius: 65))
+                                        .frame(width: 90, height: 90)
+                                    Image(systemName: "flask")
+                                        .font(.system(size: 32, weight: .medium))
+                                        .foregroundStyle(.white)
+                                }
+                            }
+                            .foregroundStyle(.black)
+                            .padding(19)
+                            .background(Fidelity.yellow,
+                                        in: RoundedRectangle(cornerRadius: 23))
+                        }
+                        .buttonStyle(.plain)
+                        VStack(alignment: .leading, spacing: 13) {
+                            HStack {
+                                Text("Cart").font(.system(size: 31, weight: .black))
+                                Spacer()
+                                Image(systemName: "cart")
+                                    .font(.title2)
+                                Text("\(cart.count)").font(.headline)
+                            }
+                            Divider()
+                            if cart.isEmpty {
+                                Text("Your cart is empty").foregroundStyle(.secondary)
+                                    .frame(maxWidth: .infinity, minHeight: 65)
+                            } else {
+                                ForEach(cart.indices, id: \.self) { i in
+                                    HStack {
+                                        Text(cart[i]).font(.title3.bold())
+                                            .frame(width: 45, height: 45)
+                                            .background(Fidelity.yellow,
+                                                        in: RoundedRectangle(cornerRadius: 10))
+                                        Text(cart[i] == "Au" ? "Gold" : "Element " + cart[i])
+                                        Spacer()
+                                        Button {
+                                            cart.remove(at: i)
+                                        } label: {
+                                            Image(systemName: "minus.circle")
+                                        }
+                                        .buttonStyle(.plain)
+                                    }
+                                    Divider()
+                                }
+                            }
+                            Text("Example total / \(cart.reduce(0) { $0 + ($1 == "Au" ? 800 : 120) }) Auros")
+                                .font(.headline)
+                            Button(action: onCheckout) {
+                                HStack {
+                                    Text("Checkout")
+                                        .font(.system(size: 24, weight: .black))
+                                    Spacer()
+                                    Image(systemName: "arrow.right")
+                                }
+                                .foregroundStyle(.white)
+                                .padding(20)
+                                .background(Fidelity.pink,
+                                            in: RoundedRectangle(cornerRadius: 20))
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        .padding(20).optical()
+                    }
+                    .frame(width: 320)
+                }
+                .padding(23)
+                .frame(minWidth: max(geo.size.width, 1188),
+                       minHeight: max(geo.size.height, 640), alignment: .topLeading)
+            }
+        }
+        .background(.white)
+        .foregroundStyle(.black)
+        .preferredColorScheme(.light)
+    }
+
+    private var periodicTable: some View {
+        // Keep the 18-column structure. Main-table placements are from ElementGrid.
+        // Lanthanide/actinide rows will be added in the next fidelity pass.
+        ElementGrid(selected: $selected)
+            .frame(width: 750, height: 300, alignment: .topLeading)
     }
 }
