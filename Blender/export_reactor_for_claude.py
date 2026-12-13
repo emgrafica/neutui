@@ -14,7 +14,7 @@ import json
 import math
 import os
 import zipfile
-from mathutils import Matrix, Vector
+from mathutils import Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUTPUT = os.path.join(HERE, "output")
@@ -137,7 +137,7 @@ node.image = image
 hazard.node_tree.links.new(node.outputs["Color"],
                            hazard.node_tree.nodes.get("Principled BSDF").inputs["Base Color"])
 
-rotation = Matrix.Rotation(-math.pi/2, 4, 'X')
+# Source geometry remains Z-up; Blender exporter writes Y-up USD.
 parts = {}
 for group in ("CapTop", "CapBottom", "Glass", "Nucleus", "GlowRing", "Base", "Orbit"):
     empty = bpy.data.objects.new(group, None)
@@ -164,11 +164,10 @@ def choose_material(name, group):
 
 total_triangles = 0
 for name, group, mesh, world in snapshots:
-    # Transform geometry itself to desired coordinate system. Object scale=1
-    # and rotation=0; base lies on Y=0, +Y up, original Blender -Y faces +Z.
+    # Bake object transforms and 1m scale; exporter rotates Z-up to Y-up.
     for vertex in mesh.vertices:
         worldpoint = world @ vertex.co
-        vertex.co = rotation @ Vector((worldpoint.x * scale,
+        vertex.co = Vector((worldpoint.x * scale,
             worldpoint.y * scale, (worldpoint.z - min_source_z) * scale))
     # Drop inherited material slots, including procedural Blender nodes.
     mesh.materials.clear()
@@ -190,8 +189,8 @@ verts = []
 faces = []
 for i in range(segments):
     angle = math.tau*i/segments
-    x, z = radius*math.cos(angle), -radius*math.sin(angle)
-    verts.extend(((x, bottom_y, z), (x, top_y, z)))
+    x, y = radius*math.cos(angle), radius*math.sin(angle)
+    verts.extend(((x, y, bottom_y), (x, y, top_y)))
 for i in range(segments):
     k = (i+1) % segments
     faces.append((2*i, 2*k, 2*k+1, 2*i+1))
@@ -226,13 +225,27 @@ bpy.context.scene.unit_settings.system = 'METRIC'
 bpy.context.scene.unit_settings.scale_length = 1.0
 
 # Blender USD exporter recognizes .usdz and packages embedded PNG dependencies.
-bpy.ops.wm.usd_export(filepath=USDZ, selected_objects_only=True,
-                      export_animation=False, export_lights=False,
-                      export_cameras=False, export_materials=True,
-                      export_uvmaps=True, export_textures=True,
-                      generate_preview_surface=True,
-                      convert_scene_units='METERS',
-                      meters_per_unit=1.0)
+export_args = {
+    "filepath": USDZ,
+    "selected_objects_only": True,
+    "export_animation": False,
+    "export_lights": False,
+    "export_cameras": False,
+    "export_materials": True,
+    "export_uvmaps": True,
+    "generate_preview_surface": True,
+    "convert_orientation": True,
+    "export_global_up_selection": "Y",
+    "export_global_forward_selection": "Z",
+    "convert_scene_units": "METERS",
+    "meters_per_unit": 1.0,
+    "export_textures": True,
+}
+available = set(bpy.ops.wm.usd_export.get_rna_type().properties.keys())
+export_args = {key: value for key, value in export_args.items() if key in available}
+if "convert_orientation" not in available:
+    raise RuntimeError("Blender version cannot guarantee Y-up USDZ export")
+bpy.ops.wm.usd_export(**export_args)
 if not os.path.isfile(USDZ):
     raise RuntimeError("Blender USDZ export did not create Reactor.usdz")
 size = os.path.getsize(USDZ)
