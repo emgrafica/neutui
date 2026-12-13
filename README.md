@@ -24,3 +24,12 @@ See [DESIGN.md](DESIGN.md), [ARCHITECTURE.md](ARCHITECTURE.md), and [AGENTS.md](
 `Sources/NeutUI/FidelityScenes.swift` recreates the approved mockups as native interactive compositions: the dark Neut menu with optical buttons, a white laboratory featuring the live procedural reactor and reaction controls, the icy pause interface, and a bright periodic table / Auros cart. The app now routes to these new views. Flight remains the existing prototype HUD. Lab and store scroll on compact landscape devices rather than shrinking interactive hit targets below usable sizes.
 
 **Visual fidelity note:** the mockups are reference artwork, not shipped as static backgrounds. This pass reconstructs hierarchy, colours, controls and interaction in SwiftUI. The realistic ice refraction, titanium shading, optical glass caustics and precise Honk brand asset still require an additional 3D/material pass. No StoreKit transactions are invoked.
+
+
+## Laboratory visual fidelity pass 2
+
+The `NeutLabReferenceView.swift` scene is the active Lab route. The approved laboratory mockup is the layout specification: left-side transit/telemetry, centred live 3D reactor, large reaction-selection tiles and detail glass, bottom calculator and Laureate formula bar, and a signal-yellow experiment button. Touch targets stay useful by allowing horizontal/vertical panning on iPhone landscape; the composition is authored at a wide reference canvas for later adaptive refinement.
+
+The `ReactorScene.swift` factory now includes the metallic containment housing, bolts, struts, live nucleus, multicoloured orbital beads, containment halos and modelled yellow/black warning plate. Reacting pulses the nucleus and updates the prototype status; there is no real chemical or nuclear calculation.
+
+The project keeps the existing committed Apple Developer Team setting. It remains source-verified via GitHub rather than compiled in this environment. Build and visual-verify with Xcode on the iPhone 16 before treating this pass as complete. Optical glass and reactor material quality will differ from the photorealistic concept artwork until dedicated Metal shaders and higher-quality geometry are added.
