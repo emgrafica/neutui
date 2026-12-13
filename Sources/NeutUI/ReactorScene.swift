@@ -238,24 +238,23 @@ struct ReactorSceneView: View {
         RealityView { content in
             let reactor = Entity()
             reactor.name = "NeutReactor"
-            if let url = Bundle.main.url(forResource: "NeutReactor",
-                                         withExtension: "usdc",
-                                         subdirectory: "Reactor")
-                ?? Bundle.main.url(forResource: "NeutReactor",
-                                   withExtension: "usdz",
-                                   subdirectory: "Reactor") {
+            if let url = Bundle.main.url(forResource: "Reactor",
+                                         withExtension: "usdz",
+                                         subdirectory: "Reactor") {
                 do {
                     let imported = try await Entity(contentsOf: url)
                     imported.name = "BlenderReactor"
-                    // Blender's model is Z-up; convert to RealityKit Y-up.
-                    imported.orientation = simd_quatf(angle: -.pi / 2,
-                                                       axis: SIMD3<Float>(1, 0, 0))
+                    // Contract: one metre tall, +Y up, +Z forward.
+                    // Geometry and axes are already baked in Blender's USDZ export.
+                    // Do not rotate or rescale the imported model.
                     reactor.addChild(imported)
+                    print("NeutUI: loaded Reactor.usdz")
                 } catch {
-                    print("NeutUI: Blender asset could not be loaded: \(error)")
+                    print("NeutUI: Reactor.usdz failed to load: \(error)")
                     reactor.addChild(ReactorFactory.make())
                 }
             } else {
+                print("NeutUI: Reactor.usdz not bundled; showing procedural fallback")
                 reactor.addChild(ReactorFactory.make())
             }
             content.add(reactor)
@@ -269,6 +268,17 @@ struct ReactorSceneView: View {
             let manualYaw = simd_quatf(angle: yaw, axis: SIMD3<Float>(0, 1, 0))
             let manualPitch = simd_quatf(angle: pitch, axis: SIMD3<Float>(1, 0, 0))
             reactor.orientation = manualYaw * manualPitch
+            // The USDZ groups are specifically named for live code control.
+            // Nucleus movement and glow are supplied at runtime rather than baked.
+            if let nucleus = reactor.findEntity(named: "Nucleus") {
+                nucleus.scale = SIMD3<Float>(
+                    repeating: (pulse ? 1.10 : 1.0) * (1 + sin(elapsed * 2.8) * 0.045)
+                )
+            }
+            if let glow = reactor.findEntity(named: "GlowRing") {
+                glow.orientation = simd_quatf(angle: elapsed * 0.28,
+                                               axis: SIMD3<Float>(0, 1, 0))
+            }
             if let core = reactor.findEntity(named: "energyCore") {
                 core.orientation = simd_quatf(angle: elapsed * 1.3, axis: [0, 1, 0])
                 core.scale = SIMD3<Float>(repeating: (pulse ? 1.24 : 1) * (1 + sin(elapsed * 3) * 0.07))
