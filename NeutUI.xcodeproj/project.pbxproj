@@ -9,11 +9,13 @@
 /* Begin PBXBuildFile section */
   A10000000000000000000001 /* NeutUIApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* NeutUIApp.swift */; };
   A10000000000000000000002 /* ReactorScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* ReactorScene.swift */; };
+  A10000000000000000000004 /* FidelityScenes.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000004 /* FidelityScenes.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
   A20000000000000000000001 /* NeutUIApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NeutUIApp.swift; sourceTree = "<group>"; };
   A20000000000000000000002 /* ReactorScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReactorScene.swift; sourceTree = "<group>"; };
+  A20000000000000000000004 /* FidelityScenes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FidelityScenes.swift; sourceTree = "<group>"; };
   A20000000000000000000003 /* NeutUI.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NeutUI.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -37,6 +39,7 @@
    children = (
     A20000000000000000000001 /* NeutUIApp.swift */,
     A20000000000000000000002 /* ReactorScene.swift */,
+    A20000000000000000000004 /* FidelityScenes.swift */,
    );
    path = NeutUI;
    sourceTree = "<group>";
@@ -98,6 +101,7 @@
    files = (
     A10000000000000000000001 /* NeutUIApp.swift in Sources */,
     A10000000000000000000002 /* ReactorScene.swift in Sources */,
+    A10000000000000000000004 /* FidelityScenes.swift in Sources */,
    );
    runOnlyForDeploymentPostprocessing = 0;
   };
