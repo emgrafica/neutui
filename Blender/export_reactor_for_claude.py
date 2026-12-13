@@ -38,7 +38,7 @@ def group_for(name):
         return "CapTop"
     if name.startswith(("04 /", "07 /")):
         return "CapBottom"
-    if name.startswith(("05 /", "06 /", "10 /", "11 /", "16 /")):
+    if name.startswith(("05 /", "06 /", "10 /", "11 /")):
         return "Base"
     if name.startswith("12 /"):
         return "CapTop" if "/ top /" in name else "Base"
@@ -172,6 +172,8 @@ for name, group, mesh, world in snapshots:
     # Drop inherited material slots, including procedural Blender nodes.
     mesh.materials.clear()
     mesh.materials.append(choose_material(name, group))
+    for polygon in mesh.polygons:
+        polygon.material_index = 0
     mesh.update()
     obj = bpy.data.objects.new(name.replace(" / ", "_"), mesh)
     bpy.context.collection.objects.link(obj)
