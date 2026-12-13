@@ -57,7 +57,28 @@ def make_mat(name, color, metallic=0, roughness=0.25, transmission=0, alpha=1, e
         m.surface_render_method = 'DITHERED'
     return m
 
-titanium = make_mat("TITANIUM / polished brushed", (0.72, 0.75, 0.82), metallic=1, roughness=0.15)
+titanium = make_mat("TITANIUM / polished brushed", (0.72, 0.75, 0.82), metallic=1, roughness=0.12)
+
+# Very fine brushed titanium microstructure. Low amplitude prevents a noisy
+# sandblasted look, while long softbox reflections remain visibly glossy.
+titan_nodes = titanium.node_tree.nodes
+titan_links = titanium.node_tree.links
+titan_bsdf = titan_nodes.get("Principled BSDF")
+noise = titan_nodes.new("ShaderNodeTexNoise")
+noise.name = "Subtle brushed titanium grain"
+noise.inputs["Scale"].default_value = 420.0
+noise.inputs["Detail"].default_value = 2.0
+noise.inputs["Roughness"].default_value = 0.42
+bump = titan_nodes.new("ShaderNodeBump")
+bump.name = "Microscopic machining"
+bump.inputs["Strength"].default_value = 0.07
+bump.inputs["Distance"].default_value = 0.0015
+titan_links.new(noise.outputs["Fac"], bump.inputs["Height"])
+titan_links.new(bump.outputs["Normal"], titan_bsdf.inputs["Normal"])
+if titan_bsdf.inputs.get("Coat Weight"):
+    titan_bsdf.inputs["Coat Weight"].default_value = 0.20
+if titan_bsdf.inputs.get("Coat Roughness"):
+    titan_bsdf.inputs["Coat Roughness"].default_value = 0.10
 titanium_dark = make_mat("TITANIUM / blackened", (0.13, 0.15, 0.20), metallic=0.94, roughness=0.25)
 titanium_light = make_mat("TITANIUM / mirror highlights", (0.91, 0.91, 0.97), metallic=1, roughness=0.07)
 glass = make_mat("GLASS / clear optical containment", (0.72, 0.92, 1.0), roughness=0.035, transmission=0.96, alpha=0.22)
