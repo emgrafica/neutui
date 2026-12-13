@@ -73,7 +73,7 @@ struct NeutPrototypeRoot: View {
                         onMenu: { page = .menu }
                     )
                 case .lab:
-                    NeutLabFidelity(
+                    NeutLabReferenceView(
                         reaction: $reaction,
                         laureate: $showLaureate,
                         formula: $formula,
