@@ -85,11 +85,11 @@ struct NeutMenuFidelity: View {
                             .tracking(6)
                             .padding(.bottom, geo.size.height > 500 ? 24 : 3)
                         FidelityMenuRow(text: "Play", icon: "play.fill",
-                                        filled: true, action: play)
-                        FidelityMenuRow(text: "Lab", icon: "flask", action: lab)
+                                        filled: true, compact: geo.size.height < 500, action: play)
+                        FidelityMenuRow(text: "Lab", icon: "flask", compact: geo.size.height < 500, action: lab)
                         FidelityMenuRow(text: "Periodic Table",
-                                        icon: "square.grid.3x3", action: table)
-                        FidelityMenuRow(text: "Settings", icon: "gearshape", action: settings)
+                                        icon: "square.grid.3x3", compact: geo.size.height < 500, action: table)
+                        FidelityMenuRow(text: "Settings", icon: "gearshape", compact: geo.size.height < 500, action: settings)
                         Spacer(minLength: 0)
                     }
                     .padding(.horizontal, 28)
@@ -106,6 +106,7 @@ private struct FidelityMenuRow: View {
     let text: String
     let icon: String
     var filled = false
+    var compact = false
     let action: () -> Void
     var body: some View {
         Button(action: action) {
@@ -117,7 +118,7 @@ private struct FidelityMenuRow: View {
                 Image(systemName: icon).font(.system(size: 23, weight: .medium))
             }
             .padding(.horizontal, 25)
-            .frame(height: 65)
+            .frame(height: compact ? 48 : 65)
             .foregroundStyle(filled ? .black : .white)
             .background {
                 if filled {
@@ -147,7 +148,7 @@ struct NeutLabFidelity: View {
 
     var body: some View {
         GeometryReader { outer in
-            ScrollView(.vertical) {
+            ScrollView([.vertical, .horizontal]) {
                 VStack(spacing: 18) {
                     HStack(alignment: .top, spacing: 18) {
                         leftRail.frame(width: 205)
