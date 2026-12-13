@@ -33,3 +33,17 @@ The `NeutLabReferenceView.swift` scene is the active Lab route. The approved lab
 The `ReactorScene.swift` factory now includes the metallic containment housing, bolts, struts, live nucleus, multicoloured orbital beads, containment halos and modelled yellow/black warning plate. Reacting pulses the nucleus and updates the prototype status; there is no real chemical or nuclear calculation.
 
 The project keeps the existing committed Apple Developer Team setting. It remains source-verified via GitHub rather than compiled in this environment. Build and visual-verify with Xcode on the iPhone 16 before treating this pass as complete. Optical glass and reactor material quality will differ from the photorealistic concept artwork until dedicated Metal shaders and higher-quality geometry are added.
+
+
+## Laboratory visual fidelity pass 3 — fixed reference composition
+
+The active Laboratory route now uses \`Sources/NeutUI/NeutLabPixelLayout.swift\` instead of the earlier approximate flex layout. The composition uses the exact **1536 × 1024 reference coordinate space** and separately reconstructs each text field, control and panel in native SwiftUI. The approved concept image is not shipped as a fake UI.
+
+- Fixed spatial hierarchy: left identity and metrics; central live RealityKit reactor; right three reaction tiles + details + mode; lower calculator, purple formula bar, yellow CTA and status.
+- iPhone landscape supports horizontal/vertical panning of this canvas to preserve visual proportions and touch sizes. A responsive reflow will need another pass.
+- The RealityKit reactor now includes 3D torus meshes, emissive halos, bolt/rail/collar detail, caution plate, chromatic point lights and orbit animations.
+- No real fusion simulation, purchases or multiplayer are introduced; actions remain prototype states.
+- The reactor is **still an approximation** of the concept art's photorealistic glass and brushed titanium, which require texture and custom material/shader work.
+- Honk wordmark is not embedded as a font in this repo; the wordmark is a heavy rounded gradient substitute.
+
+Run Xcode on iPhone 16 to validate compile, material sorting, legibility, frame rate and layout. The current tool environment cannot run Xcode builds.
