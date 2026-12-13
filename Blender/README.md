@@ -96,3 +96,50 @@ is not yet verified.
 - Narrow rectangular stripbox lights for crisp titanium reflections, plus cyan/pink rim lighting.
 
 Blender procedural bump, clearcoat and Cycles transmission will NOT automatically transfer with identical results into USD/RealityKit. Treat the Blender render as the look-development reference; iPhone material appearance must be independently checked. Re-run the generation command to rebuild the native .blend and USD export, then run the installation script. Compare the output render from front, side and rear in Blender against the approved reference.
+
+
+## Required Claude runtime export: Reactor.usdz
+
+Claude's runtime contract replaces the earlier optional NeutReactor.usdc prototype.
+The **only** deliverable that should be copied to Xcode is
+\`Blender/output/Reactor.usdz\`.
+
+From the NeutUI repository root on your Mac:
+
+\`\`\`bash
+git pull --ff-only origin main
+/Applications/Blender.app/Contents/MacOS/Blender --background --python Blender/build_neut_reactor.py
+/Applications/Blender.app/Contents/MacOS/Blender --background --python Blender/export_reactor_for_claude.py
+sh Blender/install_into_xcode.sh
+\`\`\`
+
+The second script opens the generated editable Blender model and builds a
+**separate mobile asset**. It does not modify the source .blend or studio render.
+
+### Asset contract
+
+- \`Reactor.usdz\`, 1 metre tall, base centre at (0,0,0), up +Y, forward +Z.
+- Vertex transforms baked; geometry objects have unit scale.
+- Root has named, independently addressable groups:
+  \`CapTop\`, \`CapBottom\`, \`Glass\`, \`Nucleus\`, \`GlowRing\`, \`Base\`, \`Orbit\`.
+- \`Orbit\` is an empty transform for adding code-driven particles.
+- No cameras, lights, baked animation or particles in exported asset.
+- Simple PBR titanium (metallic 1 / roughness 0.3 / cool grey-blue);
+  separate glass (roughness 0.05, transparency configurable);
+  emissive nucleus and ring materials.
+- UV-mapped 512 x 128 warning-stripe PNG on a circumferential sleeve.
+- Fewer than 50,000 triangles; binary smaller than 15 MiB.
+- Validation report: \`Blender/output/Reactor.manifest.json\`.
+
+Blender exports USDZ directly from a .usdz file extension. **Still open the
+actual \`Reactor.usdz\` in Apple's Reality Converter**, and inspect hierarchy,
+materials, axis, visual appearance and orientation before running on iPhone.
+Checks performed by the Python script cannot substitute for viewing the
+actual final USDZ in Reality Converter. If that viewer reports broken
+materials or missing transforms, the USDZ is not ready to ship.
+
+The Xcode target includes \`Resources/Reactor\` as a folder reference. The
+RealityKit viewer loads \`Reactor.usdz\` and can rotate it by dragging. If the
+asset is absent or unreadable, it falls back to the procedural reactor with
+an Xcode console diagnostic. The generated binary stays ignored by Git until
+a deliberate reviewed asset commit is made.
