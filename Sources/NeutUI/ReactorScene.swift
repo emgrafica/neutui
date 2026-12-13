@@ -7,6 +7,37 @@ import simd
 /// Geometries are native mesh resources, not textured 2D artwork.
 @MainActor
 enum ReactorFactory {
+    /// A closed 3D torus, used for the luminous containment rings.
+    /// This is a true mesh; it remains a volume when the user rotates the reactor.
+    private static func torus(major: Float, minor: Float,
+                              segments: Int = 96, sides: Int = 9) -> MeshResource? {
+        var positions: [SIMD3<Float>] = []
+        var indices: [UInt32] = []
+        for i in 0..<segments {
+            let a = Float(i) * 2 * .pi / Float(segments)
+            for j in 0..<sides {
+                let b = Float(j) * 2 * .pi / Float(sides)
+                let radial = major + minor * cos(b)
+                positions.append([radial * cos(a), minor * sin(b), radial * sin(a)])
+            }
+        }
+        for i in 0..<segments {
+            for j in 0..<sides {
+                let nextI = (i + 1) % segments
+                let nextJ = (j + 1) % sides
+                let a = UInt32(i * sides + j)
+                let b = UInt32(nextI * sides + j)
+                let cc = UInt32(i * sides + nextJ)
+                let d = UInt32(nextI * sides + nextJ)
+                indices.append(contentsOf: [a, b, cc, cc, b, d])
+            }
+        }
+        var descriptor = MeshDescriptor(name: "Neut containment ring")
+        descriptor.positions = MeshBuffers.Positions(positions)
+        descriptor.primitives = .triangles(indices)
+        return try? MeshResource.generate(from: [descriptor])
+    }
+
     static func make() -> Entity {
         let assembly = Entity()
         assembly.name = "NeutReactor"
@@ -77,6 +108,23 @@ enum ReactorFactory {
             core.addChild(ball)
         }
         assembly.addChild(core)
+
+        // Continuous, luminous orbit tubes. These supplement the individual
+        // particles and read as crisp optical rings like the approved reference.
+        if let ringMesh = torus(major: 0.39, minor: 0.008) {
+            for i in 0..<3 {
+                let orbital = Entity()
+                orbital.name = "opticalTube\(i)"
+                let hue: UIColor = i == 0 ? .systemPink :
+                                   i == 1 ? .systemCyan : .systemYellow
+                orbital.addChild(ModelEntity(mesh: ringMesh,
+                                             materials: [emissive(hue)]))
+                orbital.orientation = simd_quatf(
+                    angle: Float(i) * .pi / 3 + .pi / 7,
+                    axis: normalize(SIMD3<Float>(0.6, 0.7, 0.2)))
+                assembly.addChild(orbital)
+            }
+        }
 
         // Real three-dimensional orbiting spheres arranged as three tilted rings.
         // Kept separate for later replacement by efficient custom Metal geometry.
@@ -159,6 +207,19 @@ enum ReactorFactory {
         key.light.intensity = 16000
         key.look(at: [0, 0, 0], from: [2, 3, 4], relativeTo: nil)
         assembly.addChild(key)
+        let pinkLight = PointLight()
+        pinkLight.light.color = .systemPink
+        pinkLight.light.intensity = 3500
+        pinkLight.light.attenuationRadius = 3.0
+        pinkLight.position = [-0.8, 0.25, 1.15]
+        assembly.addChild(pinkLight)
+
+        let cyanLight = PointLight()
+        cyanLight.light.color = .systemCyan
+        cyanLight.light.intensity = 2800
+        cyanLight.light.attenuationRadius = 3.0
+        cyanLight.position = [0.8, -0.3, 0.9]
+        assembly.addChild(cyanLight)
 
         return assembly
     }
@@ -174,7 +235,7 @@ struct ReactorSceneView: View {
             let reactor = ReactorFactory.make()
             content.add(reactor)
             let camera = PerspectiveCamera()
-            camera.position = [0, 0.1, 3.8]
+            camera.position = [0, 0.12, 2.65]
             camera.look(at: [0, 0, 0], from: camera.position, relativeTo: nil)
             content.add(camera)
         } update: { content in
@@ -194,6 +255,9 @@ struct ReactorSceneView: View {
                 }
             }
             for i in 0..<3 {
+                reactor.findEntity(named: "opticalTube\(i)")?.orientation =
+                    simd_quatf(angle: elapsed * (i == 1 ? -0.42 : 0.34) + Float(i) * .pi / 3,
+                               axis: normalize(SIMD3<Float>(0.6, 0.7, 0.2)))
                 reactor.findEntity(named: "orbit\(i)")?.orientation =
                     simd_quatf(angle: elapsed * (i.isMultiple(of: 2) ? 0.55 : -0.7),
                                axis: normalize(SIMD3<Float>(0.6, 0.8, Float(i + 1))))
