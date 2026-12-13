@@ -36,7 +36,13 @@ struct NeutLabPixelLayout: View {
 
     var body: some View {
         GeometryReader { geo in
-            let scale = max(0.65, min(geo.size.width / 1536, geo.size.height / 1024))
+            if geo.size.width < 1100 {
+                NeutLabCompact(
+                    reaction: $reaction, laureate: $laureate, formula: $formula,
+                    onBack: onBack, onRun: onRun
+                )
+            } else {
+            let scale = min(1.0, min(geo.size.width / 1536, geo.size.height / 1024))
             ScrollView([.horizontal, .vertical]) {
                 stage
                     .frame(width: 1536, height: 1024)
@@ -45,6 +51,7 @@ struct NeutLabPixelLayout: View {
             }
             .scrollIndicators(.visible)
             .background(.white)
+            }
         }
         .preferredColorScheme(.light)
         .onAppear { activeMode = laureate ? .laureate : .play }
