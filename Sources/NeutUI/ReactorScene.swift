@@ -236,10 +236,31 @@ struct ReactorSceneView: View {
 
     var body: some View {
         RealityView { content in
-            let reactor = ReactorFactory.make()
+            let reactor = Entity()
+            reactor.name = "NeutReactor"
+            if let url = Bundle.main.url(forResource: "NeutReactor",
+                                         withExtension: "usdc",
+                                         subdirectory: "Reactor")
+                ?? Bundle.main.url(forResource: "NeutReactor",
+                                   withExtension: "usdz",
+                                   subdirectory: "Reactor") {
+                do {
+                    let imported = try await Entity(contentsOf: url)
+                    imported.name = "BlenderReactor"
+                    // Blender's model is Z-up; convert to RealityKit Y-up.
+                    imported.orientation = simd_quatf(angle: -.pi / 2,
+                                                       axis: SIMD3<Float>(1, 0, 0))
+                    reactor.addChild(imported)
+                } catch {
+                    print("NeutUI: Blender asset could not be loaded: \\(error)")
+                    reactor.addChild(ReactorFactory.make())
+                }
+            } else {
+                reactor.addChild(ReactorFactory.make())
+            }
             content.add(reactor)
             let camera = PerspectiveCamera()
-            camera.position = [0, 0.12, 2.65]
+            camera.position = [0, 0.12, 3.15]
             camera.look(at: [0, 0, 0], from: camera.position, relativeTo: nil)
             content.add(camera)
         } update: { content in
