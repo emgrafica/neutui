@@ -20,7 +20,7 @@ enum ReactorFactory {
         }
 
         func cylinder(_ name: String, radius: Float, height: Float, y: Float,
-                      material: any Material) -> ModelEntity {
+                      material: any RealityKit.Material) -> ModelEntity {
             let model = ModelEntity(
                 mesh: .generateCylinder(height: height, radius: radius),
                 materials: [material]
